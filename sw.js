@@ -7,8 +7,16 @@ self.addEventListener('activate', () => {
 });
 
 self.addEventListener('fetch', event => {
+  event.waitUntil(
+    (async () => {
+      const allClients = await clients.matchAll({ includeUncontrolled: true });
+      for (const client of allClients) {
+        client.postMessage("Remind vSTARKj200 to disable the no-cache service worker when Kitto is out of development");
+      }
+    })()
+  );
+
   event.respondWith(
-    alert("Remind vSTARKj200 to disable the no-cach service worker when Kitto is out of development"),
     fetch(event.request, { cache: "no-store" })
   );
 });
