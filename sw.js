@@ -8,6 +8,7 @@ self.addEventListener('activate', () => {
 
 self.addEventListener('fetch', event => {
   event.respondWith(
+    alert("Remind vSTARKj200 to disable the no-cach service worker when Kitto is out of development"),
     fetch(event.request, { cache: "no-store" })
   );
 });
