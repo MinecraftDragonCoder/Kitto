@@ -1,1 +1,527 @@
-
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <link rel="icon" href="data:,">
+  <title>Kitto — HTML Storage Studio</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0e1020;--panel:#171a2d;--panel2:#20243b;--line:#303653;--text:#f4f3ff;--muted:#a5a9c5;--accent:#a98bff;--accent2:#70d9d0;--danger:#ff788a;--shadow:0 20px 60px #06071180;font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    :root.light{color-scheme:light;--bg:#f4f5fb;--panel:#fff;--panel2:#f0f1fa;--line:#dce0ef;--text:#20223a;--muted:#666b85;--accent:#7252dc;--accent2:#147f78;--danger:#c53951;--shadow:0 18px 50px #48507020}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% -15%,#7050c444,transparent 36%),radial-gradient(ellipse at 90% 0%,#3eb5a122,transparent 28%),var(--bg);color:var(--text);min-height:100vh}
+    button,input,select,textarea{font:inherit;color:inherit}button{border:1px solid var(--line);background:var(--panel2);border-radius:11px;padding:9px 13px;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}button:hover{border-color:var(--accent);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.primary{background:linear-gradient(120deg,#7654dc,#9b72ec);border:0;color:white;font-weight:700}.quiet{background:transparent}.danger{color:var(--danger)}input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:9px 11px;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--accent)}a{color:var(--accent)}
+    .shell{max-width:1480px;margin:auto;padding:24px clamp(14px,3vw,42px) 50px}.topbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:25px}.brand{display:flex;gap:12px;align-items:center}.logo{width:45px;height:45px;border-radius:15px;background:linear-gradient(135deg,#a581ff,#55d4c7);display:grid;place-items:center;color:#16152b;font-size:23px;box-shadow:0 8px 26px #9273e955}.brand h1{font-size:20px;margin:0;letter-spacing:-.4px}.brand small{display:block;color:var(--muted);font-size:12px}.toolbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .hero{border:1px solid #aa91ff38;background:linear-gradient(110deg,#7252d927,#45c2b812),var(--panel);border-radius:22px;padding:clamp(20px,4vw,36px);box-shadow:var(--shadow);margin-bottom:20px;position:relative;overflow:hidden}.hero:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-65px;top:-135px;background:#a98bff22;filter:blur(8px)}.hero h2{font-size:clamp(25px,4vw,37px);line-height:1.13;margin:0 0 11px;letter-spacing:-1px}.gradient{background:linear-gradient(90deg,#bd9cff,#71dcd3);background-clip:text;color:transparent}.hero p{max-width:840px;color:var(--muted);margin:0 0 20px}.actions{display:flex;gap:9px;flex-wrap:wrap}.notice{font-size:12px;color:var(--muted);margin-top:15px;max-width:980px}
+    .layout{display:grid;grid-template-columns:235px minmax(0,1fr);gap:18px;align-items:start}.sidebar,.content,.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}.sidebar{padding:12px;position:sticky;top:15px}.nav-label{padding:8px 11px 6px;color:var(--muted);font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}.nav{width:100%;text-align:left;background:transparent;border-color:transparent;padding:9px 11px;margin:2px 0;color:var(--muted);display:flex;justify-content:space-between;align-items:center}.nav.active{background:linear-gradient(90deg,#8767e52e,#8767e50c);border-color:#9c80ff34;color:var(--text)}.count{font-size:11px;color:var(--muted);background:var(--panel2);padding:1px 7px;border-radius:20px}
+    .content{min-height:510px;padding:clamp(16px,2.4vw,26px);overflow:hidden}.view-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:18px}.view-head h2{font-size:21px;margin:0 0 3px}.view-head p{margin:0;color:var(--muted);font-size:13px}.view-tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}.row{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.muted{color:var(--muted)}.small{font-size:12px}.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{padding:16px;border:1px solid var(--line);background:var(--panel2);border-radius:14px}.stat b{display:block;font-size:23px;letter-spacing:-.5px}.stat span{color:var(--muted);font-size:12px}
+    .table-wrap{overflow:auto;border:1px solid var(--line);border-radius:13px}.table{width:100%;border-collapse:collapse;min-width:650px}.table th,.table td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}.table th{font-size:11px;text-transform:uppercase;letter-spacing:.7px;color:var(--muted);background:var(--panel2);position:sticky;top:0}.table td{font-size:13px}.table tr:last-child td{border-bottom:0}.value-cell{max-width:330px;white-space:pre-wrap;word-break:break-word;max-height:88px;overflow:auto}.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);padding:3px 8px;border-radius:20px;font-size:11px;white-space:nowrap}.dot{width:7px;height:7px;border-radius:50%;background:var(--accent2)}.status-detected .dot{background:#bd9cff}.status-monitoring .dot{background:#66c5ff}.status-capturing .dot{background:#52dcb7;box-shadow:0 0 8px #52dcb7}.status-partial .dot{background:#ffcb69}.status-unsupported .dot{background:var(--danger)}
+    .empty{padding:34px 18px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--muted)}.empty strong{display:block;color:var(--text);font-size:15px;margin-bottom:5px}.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,.75fr);gap:14px}.card{padding:15px;box-shadow:none}.card h3{margin:0 0 9px;font-size:15px}.page-list{display:grid;gap:8px}.page-item{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:var(--panel2)}.page-item.active{border-color:var(--accent)}.page-name{min-width:0}.page-name b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.page-name small{color:var(--muted)}.report-list{display:grid;gap:8px}.report{display:grid;grid-template-columns:minmax(100px,.7fr) minmax(130px,1fr) minmax(150px,1.5fr) auto;gap:9px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line);font-size:12px}.report:last-child{border:0}.report strong{font-size:12px}.report span{color:var(--muted)}
+    .launch-frame{width:100%;height:min(68vh,720px);border:1px solid var(--line);border-radius:13px;background:white}.launch-warning{padding:12px;background:#ffcb6916;border:1px solid #ffcb6940;border-radius:12px;color:var(--muted);font-size:12px;margin:12px 0}
+    .search-row{display:flex;gap:8px;margin-bottom:13px}.search-row input{flex:1;min-width:150px}.check{display:flex;align-items:center;gap:7px;color:var(--muted);font-size:12px}.check input{accent-color:var(--accent)}.toast{position:fixed;right:20px;bottom:20px;background:var(--panel2);border:1px solid var(--line);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow);z-index:10;max-width:min(420px,calc(100vw - 40px))}.hidden{display:none!important}.dropzone{padding:15px;border:1px dashed var(--accent);border-radius:13px;background:#8b6af011;color:var(--muted);font-size:12px}.file-input{display:none}.foot{padding:14px 0;color:var(--muted);font-size:11px;text-align:center}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{position:static;display:flex;overflow:auto;gap:4px;padding:7px}.nav-label{display:none}.nav{width:auto;white-space:nowrap;margin:0}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.split{grid-template-columns:1fr}.content{min-height:0}}@media(max-width:560px){.shell{padding:15px 11px 34px}.topbar{align-items:flex-start}.topbar .toolbar{justify-content:flex-end}.brand small{display:none}.hero{padding:20px 17px}.grid{grid-template-columns:1fr 1fr}.view-head{display:block}.view-tools{justify-content:flex-start;margin-top:12px}.report{grid-template-columns:1fr 1fr}.report span:last-of-type{grid-column:span 2}.stat{padding:12px}.stat b{font-size:20px}}
+    @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div class="brand"><div class="logo" aria-hidden="true">K</div><div><h1>Kitto Storage Studio</h1><small>Private, local HTML workspace</small></div></div>
+      <div class="toolbar"><button id="themeBtn" class="quiet" type="button" aria-label="Toggle theme">☼ Theme</button><button id="helpBtn" class="quiet" type="button">About capture</button></div>
+    </header>
+    <section class="hero">
+      <h2>Launch HTML. <span class="gradient">Understand its storage.</span></h2>
+      <p>Inspect a page and its selected folder before running it, then capture the storage operations the isolated preview can safely support. Data stays in this browser profile.</p>
+      <div class="actions">
+        <button id="filesBtn" class="primary" type="button">Choose HTML / files</button>
+        <button id="folderBtn" type="button">Choose a folder</button>
+        <button id="launchBtn" type="button" disabled>Launch selected page</button>
+        <button id="exportBtn" type="button">Export backup</button>
+        <button id="importBtn" type="button">Import backup</button>
+        <input id="filesInput" class="file-input" type="file" multiple accept=".html,.htm,.css,.js,.mjs,.json,.txt">
+        <input id="folderInput" class="file-input" type="file" multiple webkitdirectory directory>
+        <input id="backupInput" class="file-input" type="file" accept=".json,application/json">
+      </div>
+      <div class="notice">Safety model: previews run in a sandboxed, opaque-origin iframe. A small local/session storage adapter preserves common Storage calls and records them without exposing the launcher window. Native IndexedDB, Cache Storage, service workers, filesystem access and real cookies are not bridged; source detection reports them as limited instead of pretending they were captured.</div>
+    </section>
+    <div class="layout">
+      <nav class="sidebar" aria-label="Storage categories">
+        <div class="nav-label">Workspace</div>
+        <button class="nav active" data-view="overview">Overview <span class="count" id="pageCount">0</span></button>
+        <button class="nav" data-view="pages">Pages</button>
+        <div class="nav-label">Captured data</div>
+        <button class="nav" data-view="localStorage">localStorage <span class="count" id="localCount">0</span></button>
+        <button class="nav" data-view="sessionStorage">sessionStorage <span class="count" id="sessionCount">0</span></button>
+        <button class="nav" data-view="indexedDB">IndexedDB</button>
+        <button class="nav" data-view="cache">Cache Storage</button>
+        <button class="nav" data-view="cookies">Cookies</button>
+        <button class="nav" data-view="fileStorage">File Storage</button>
+        <button class="nav" data-view="serviceWorkers">Service Workers</button>
+        <button class="nav" data-view="hooks">Detected Storage Hooks</button>
+        <button class="nav" data-view="history">Storage History <span class="count" id="historyCount">0</span></button>
+        <button class="nav" data-view="backup">Backup &amp; Restore</button>
+      </nav>
+      <section id="content" class="content" aria-live="polite"></section>
+    </div>
+    <div class="foot">Capture is limited to files you explicitly choose. Nothing is uploaded or sent to external services.</div>
+  </main>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script>
+  (() => {
+    "use strict";
+    const DB_NAME = "kitto-storage-studio";
+    const DB_VERSION = 1;
+    const STORE_NAMES = ["records", "history", "pages", "settings"];
+    const MAX_CAPTURE_CHARS = 250000;
+    const MAX_HISTORY_DEFAULT = 2000;
+    const state = { files:new Map(), pages:[], selectedPage:null, activePage:null, view:"overview", query:"", db:null, memory:{records:new Map(),history:[],pages:new Map(),settings:new Map()}, paused:false, iframe:null, launchState:"idle", captureQueue:Promise.resolve(), lastCaptureTimestamp:0, renderVersion:0 };
+    const $ = (selector, root=document) => root.querySelector(selector);
+    const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
+    const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+    const safeJson = value => JSON.stringify(value).replace(/</g,"\\u003c");
+    const timeLabel = value => { try { return new Date(value).toLocaleString(); } catch { return "Unknown"; } };
+    const toast = message => { const el=$("#toast"); el.textContent=message; el.classList.remove("hidden"); clearTimeout(toast.timer); toast.timer=setTimeout(()=>el.classList.add("hidden"),3600); };
+    const newId = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
+    const store = name => state.db ? state.db.transaction(name,"readonly").objectStore(name) : null;
+    function dbRequest(req){ return new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error||new Error("Storage request failed"));}); }
+    function transactionDone(tx){ return new Promise((resolve,reject)=>{tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error||new Error("Storage transaction failed"));tx.onabort=()=>reject(tx.error||new Error("Storage transaction aborted"));}); }
+    async function openDB(){
+      if(!("indexedDB" in window)) throw new Error("IndexedDB is unavailable; this browser cannot persist launcher data.");
+      const request=indexedDB.open(DB_NAME,DB_VERSION);
+      request.onupgradeneeded=()=>{ const db=request.result; for(const name of STORE_NAMES) if(!db.objectStoreNames.contains(name)) db.createObjectStore(name,{keyPath:name==="history"?"id":name==="records"?"id":name==="pages"?"id":"key"}); };
+      state.db=await dbRequest(request);
+      state.db.onversionchange=()=>state.db.close();
+      return state.db;
+    }
+    async function getAll(name){ if(!state.db) return name==="history"?state.memory.history.slice():Array.from(state.memory[name]?.values?.()||[]); return dbRequest(store(name).getAll()); }
+    async function getOne(name,key){ if(!state.db) return state.memory[name]?.get(key)||null; return dbRequest(store(name).get(key)); }
+    async function put(name,value){ if(!state.db){ if(name==="history") state.memory.history.push(value); else state.memory[name].set(value.id||value.key,value); return; } const tx=state.db.transaction(name,"readwrite"); tx.objectStore(name).put(value); await transactionDone(tx); }
+    async function remove(name,key){ if(!state.db){ if(name==="history") state.memory.history=state.memory.history.filter(item=>item.id!==key); else state.memory[name].delete(key); return; } const tx=state.db.transaction(name,"readwrite"); tx.objectStore(name).delete(key); await transactionDone(tx); }
+    async function clearStore(name){ if(!state.db){ if(name==="history")state.memory.history=[];else state.memory[name].clear();return; } const tx=state.db.transaction(name,"readwrite");tx.objectStore(name).clear();await transactionDone(tx); }
+    async function allRecords(){ return getAll("records"); }
+    async function recordsFor(pageId,type){ return (await allRecords()).filter(r=>(!pageId||r.pageId===pageId)&&(!type||r.type===type)); }
+    function recordId(pageId,type,key){ return pageId+"::"+type+"::"+key; }
+    async function captureChange(page,event){
+      if(state.paused || !page || !event || !["localStorage","sessionStorage","cookieShim"].includes(event.type))return;
+      const key=String(event.key??"");
+      if(key.length>2000)return;
+      let value=event.value===null?null:String(event.value);
+      const truncated=typeof value==="string"&&value.length>MAX_CAPTURE_CHARS;
+      if(truncated)value=value.slice(0,MAX_CAPTURE_CHARS)+"\n[Kitto: value truncated at 250,000 characters]";
+      const operation=event.operation||"set", now=Math.max(Number(event.timestamp)||Date.now(),state.lastCaptureTimestamp+1);
+      state.lastCaptureTimestamp=now;
+      if(operation==="clear"){
+        const existing=await recordsFor(page.id,event.type);
+        for(const previous of existing){
+          await remove("records",previous.id);
+          await put("history",{id:newId(),pageId:page.id,pageName:page.name,path:page.path,type:event.type,key:previous.key,operation:"clear",previousValue:previous.value,newValue:null,timestamp:now,captureStatus:"captured"});
+        }
+      }else{
+        const id=recordId(page.id,event.type,key), previous=await getOne("records",id);
+        const history={id:newId(),pageId:page.id,pageName:page.name,path:page.path,type:event.type,key,operation,previousValue:previous?previous.value:null,newValue:operation==="remove"?null:value,timestamp:now,captureStatus:"captured"};
+        if(operation==="remove"||(operation==="restore"&&value===null))await remove("records",id);
+        else await put("records",{id,pageId:page.id,pageName:page.name,path:page.path,type:event.type,key,value,operation,timestamp:now,truncated});
+        await put("history",history);
+      }
+      await enforceHistoryRetention(); updateCounts();
+      if(state.view==="overview"||state.view===event.type||state.view==="history")render();
+    }
+    async function enforceHistoryRetention(){
+      const setting=await getOne("settings","historyLimit"), limit=Math.max(50,Math.min(20000,Number(setting?.value)||MAX_HISTORY_DEFAULT));
+      const history=await getAll("history");
+      if(history.length>limit){ history.sort((a,b)=>a.timestamp-b.timestamp); for(const entry of history.slice(0,history.length-limit)) await remove("history",entry.id); }
+    }
+    function updateCounts(){
+      allRecords().then(records=>{
+        $("#localCount").textContent=records.filter(r=>r.type==="localStorage").length;
+        $("#sessionCount").textContent=records.filter(r=>r.type==="sessionStorage").length;
+        getAll("history").then(items=>$("#historyCount").textContent=items.length);
+      }).catch(()=>{});
+      $("#pageCount").textContent=state.pages.length;
+    }
+    function bytesText(value){const n=new Blob([String(value??"")]).size;if(n<1024)return n+" B";if(n<1048576)return (n/1024).toFixed(1)+" KB";return (n/1048576).toFixed(2)+" MB";}
+    async function fingerprint(file){
+      const buffer=await file.arrayBuffer();
+      if(crypto.subtle){const digest=await crypto.subtle.digest("SHA-256",buffer);return Array.from(new Uint8Array(digest)).map(x=>x.toString(16).padStart(2,"0")).join("");}
+      let hash=2166136261;const bytes=new Uint8Array(buffer);for(const byte of bytes)hash=Math.imul(hash^byte,16777619);
+      return (hash>>>0).toString(16)+"-"+bytes.length;
+    }
+    function relativeName(file){return file.webkitRelativePath||file.name;}
+    async function addFiles(fileList){
+      const files=Array.from(fileList||[]);
+      if(!files.length)return;
+      for(const file of files){ if(file.size>15*1024*1024){toast(file.name+" exceeds the 15 MB inspection limit.");continue;} state.files.set(relativeName(file),file); }
+      const htmlFiles=Array.from(state.files.entries()).filter(([path,file])=>/\.html?$/i.test(path)&&file.size<=15*1024*1024);
+      const pages=[];
+      for(const [path,file] of htmlFiles){
+        const source=await file.text(); const digest=await fingerprint(file);
+        const id="page-"+(await fingerprint(new File([path+"\0"+digest],path,{type:"text/plain"}))).slice(0,24);
+        const saved=await getOne("pages",id);
+        const page={id,name:path.split("/").pop(),path,source,size:file.size,digest,createdAt:saved?.createdAt||Date.now(),lastLaunch:saved?.lastLaunch||null};
+        pages.push(page); await put("pages",{id,name:page.name,path,createdAt:page.createdAt,lastLaunch:page.lastLaunch,digest});
+      }
+      state.pages=pages;
+      if(!state.selectedPage||!pages.some(p=>p.id===state.selectedPage))state.selectedPage=pages[0]?.id||null;
+      $("#launchBtn").disabled=!state.pages.length;
+      updateCounts();render();
+      toast(`${pages.length} HTML page${pages.length===1?"":"s"} ready. Selected folder files: ${state.files.size}.`);
+    }
+    function activePage(){return state.pages.find(page=>page.id===state.selectedPage)||null;}
+    const mechanisms=[
+      {id:"localStorage",label:"localStorage",pattern:/\blocalStorage\b|\bStorage\.prototype\.(?:setItem|removeItem|clear)\b/i,why:"Sandbox adapter captures getItem/setItem/removeItem/clear and persists values in the launcher."},
+      {id:"sessionStorage",label:"sessionStorage",pattern:/\bsessionStorage\b/i,why:"Sandbox adapter captures common Storage calls; values are kept for the current browser session."},
+      {id:"indexedDB",label:"IndexedDB",pattern:/\bindexedDB\b|\bIDB(?:Database|ObjectStore|Transaction)\b|\b(?:Dexie|idb|localForage|PouchDB|RxDB)\b/i,why:"Detected in source; native IndexedDB is unavailable in the opaque-origin preview and is not bridged."},
+      {id:"cache",label:"Cache Storage",pattern:/\bcaches\.(?:open|match|keys|delete)\b|\bcache\.(?:put|add|addAll|delete|match)\b/i,why:"Detected in source; Cache Storage is not exposed to the sandbox adapter."},
+      {id:"cookies",label:"Cookies",pattern:/\bdocument\.cookie\b|\bcookieStore\b/i,why:"The adapter provides an in-memory document.cookie shim only. It cannot read/write browser cookies or HttpOnly values."},
+      {id:"fileStorage",label:"File System / OPFS",pattern:/\bshow(?:Open|Save|Directory)Picker\b|\bgetDirectory\b|\bcreateWritable\b|\bnavigator\.storage\b|\bStorageManager\b/i,why:"Requires top-level browser permissions; not available through the isolated preview."},
+      {id:"serviceWorkers",label:"Service Workers",pattern:/\bserviceWorker\b|\bregister\s*\(/i,why:"Service worker registration is disabled in this sandboxed preview."},
+      {id:"broadcast",label:"BroadcastChannel / workers",pattern:/\bBroadcastChannel\b|\bSharedWorker\b|\bSharedArrayBuffer\b/i,why:"Cross-context communication is not captured; presence is reported from source only."},
+      {id:"websql",label:"Web SQL",pattern:/\bopenDatabase\s*\(/i,why:"Legacy API is browser-dependent and not bridged."},
+      {id:"wasmBlob",label:"WASM / Blob persistence",pattern:/\bWebAssembly\b|\bindexedDB\b|\bBlob\s*\(/i,why:"Possible use detected; arbitrary in-memory or binary persistence cannot be inferred safely."}
+    ];
+    const savePattern=/\b(?:save|store|persist|write|autosave|cache|put|setItem|add|update|commit|serialize|sync)\w*\s*\(/i;
+    const readPattern=/\b(?:load|read|restore|retrieve|getItem|get|fetch|deserialize|hydrate)\w*\s*\(/i;
+    async function scanFiles(page){
+      const sources=[];
+      for(const [path,file] of state.files){ if(/\.(?:html?|js|mjs|css)$/i.test(path)&&file.size<=2*1024*1024){try{sources.push({path,text:path===page.path?page.source:await file.text()});}catch{}} }
+      const hits=[];
+      for(const mech of mechanisms){
+        const matched=sources.filter(source=>mech.pattern.test(source.text));
+        if(matched.length)hits.push({mechanism:mech,files:matched.map(x=>x.path),status:mech.id==="localStorage"||mech.id==="sessionStorage"?"Monitoring":mech.id==="cookies"?"Partially supported":mech.id==="fileStorage"?"Permission required":"Partially supported",reason:mech.why});
+      }
+      const funcs=[];
+      for(const source of sources){
+        if(savePattern.test(source.text)||readPattern.test(source.text)){
+          const names=new Set();
+          for(const match of source.text.matchAll(/(?:function\s+([$\w]+)\s*\(|(?:const|let|var)\s+([$\w]+)\s*=\s*(?:async\s*)?\([^)]*\)\s*=>)/g)){const name=match[1]||match[2];if(name&&/(?:save|store|persist|write|auto|load|read|restore|retrieve|fetch|hydrate)/i.test(name))names.add(name);}
+          funcs.push({path:source.path,saves:savePattern.test(source.text),reads:readPattern.test(source.text),names:Array.from(names)});
+        }
+      }
+      return {hits,funcs,sourceFiles:sources.map(x=>x.path)};
+    }
+    function pill(status){
+      const cls=status==="Monitoring"||status==="Capturing"||status==="Captured"?"monitoring":status==="Detected"?"detected":status==="Unsupported"?"unsupported":status==="Permission required"?"partial":"partial";
+      return `<span class="pill status-${cls}"><i class="dot"></i>${escapeHtml(status)}</span>`;
+    }
+    async function renderOverview(){
+      const page=activePage(), records=await allRecords(), history=await getAll("history");
+      const pageRecords=page?records.filter(r=>r.pageId===page.id):records;
+      const latest=history.slice().sort((a,b)=>b.timestamp-a.timestamp).slice(0,6);
+      return `<div class="view-head"><div><h2>Overview</h2><p>Choose a page or load a folder to inspect source and capture supported storage calls.</p></div></div>
+        <div class="grid">
+          <div class="stat"><b>${state.pages.length}</b><span>Loaded HTML pages</span></div>
+          <div class="stat"><b>${pageRecords.length}</b><span>Captured values${page?` · ${escapeHtml(page.name)}`:""}</span></div>
+          <div class="stat"><b>${history.length}</b><span>History operations</span></div>
+        </div>
+        <div style="height:14px"></div>
+        <div class="split">
+          <div class="card"><h3>Page workspace</h3>${state.pages.length?`<div class="page-list">${state.pages.map(p=>`<div class="page-item ${p.id===state.selectedPage?"active":""}"><div class="page-name"><b>${escapeHtml(p.name)}</b><small>${escapeHtml(p.path)}</small></div><button type="button" data-select-page="${escapeHtml(p.id)}">Select</button></div>`).join("")}</div>`:`<div class="empty"><strong>No page loaded</strong>Choose an HTML file or a folder to begin.</div>`}
+          <div class="dropzone" style="margin-top:12px">Source scanning is static and does not execute selected JavaScript. External files are inspected only when included in your selection.</div></div>
+          <div class="card"><h3>Live activity</h3>${latest.length?`<div class="page-list">${latest.map(item=>`<div class="page-item"><div class="page-name"><b>${escapeHtml(item.operation)} · ${escapeHtml(item.type)}</b><small>${escapeHtml(item.pageName)} · ${escapeHtml(item.key)} · ${escapeHtml(timeLabel(item.timestamp))}</small></div></div>`).join("")}</div>`:`<div class="empty"><strong>Nothing captured yet</strong>Launch a page with the local/session storage adapter to see real operations.</div>`}
+          <p class="small muted" style="margin:12px 0 0">Monitor: ${state.paused?"Paused":"Ready"} · persisted capture store: ${state.db?"Available":"Memory fallback"}</p></div>
+        </div>`;
+    }
+    async function renderPages(){
+      const page=activePage();
+      if(!page)return `<div class="view-head"><div><h2>Pages</h2><p>Inspect and launch a selected HTML page.</p></div></div><div class="empty"><strong>No page selected</strong>Choose files or a folder above.</div>`;
+      const scan=await scanFiles(page);
+      const captured=await recordsFor(page.id);
+      const savedPages=await getAll("pages"),allValues=await allRecords();
+      const migrationSources=savedPages.filter(saved=>saved.id!==page.id&&allValues.some(item=>item.pageId===saved.id));
+      return `<div class="view-head"><div><h2>Pages &amp; Detection Report</h2><p>Static source inspection for <b>${escapeHtml(page.path)}</b> · page ID <code>${escapeHtml(page.id)}</code></p></div><div class="view-tools"><button class="primary" id="launchPageBtn">Launch selected page</button><button data-export-page="${escapeHtml(page.id)}">Export this page</button></div></div>
+        <div class="grid" style="margin-bottom:14px"><div class="stat"><b>${scan.hits.length}</b><span>Detected mechanisms</span></div><div class="stat"><b>${scan.sourceFiles.length}</b><span>Inspected source files</span></div><div class="stat"><b>${page.size<1024?page.size+" B":(page.size/1024).toFixed(1)+" KB"}</b><span>HTML source size</span></div></div>
+        <div class="card"><h3>Storage Detection Report</h3>
+          ${scan.hits.length?`<div class="report-list">${scan.hits.map(hit=>{const type=hit.mechanism.id==="cookies"?"cookieShim":hit.mechanism.id;const rows=captured.filter(item=>item.type===type);const latest=rows.sort((a,b)=>b.timestamp-a.timestamp)[0];const status=hit.status==="Monitoring"&&rows.length?"Captured":hit.status;return `<div class="report"><strong>${escapeHtml(hit.mechanism.label)}</strong><span>${hit.files.map(escapeHtml).join("<br>")}</span><span>${escapeHtml(hit.reason)}<br>Capture count: ${rows.length}${latest?` · Last activity: ${escapeHtml(timeLabel(latest.timestamp))}`:" · Last activity: —"}</span>${pill(status)}</div>`;}).join("")}</div>`:`<div class="empty"><strong>No known storage APIs detected</strong>This is source pattern matching, not runtime proof that a page never stores data.</div>`}
+          <p class="small muted">Files included: ${scan.sourceFiles.map(escapeHtml).join(", ")||"none"}${scan.funcs.length?`<br>Save/read-like code: ${scan.funcs.map(f=>`${escapeHtml(f.path)}${f.names.length?` (${f.names.map(escapeHtml).join(", ")})`:""}`).join("; ")}`:""}<br>Page IDs use the relative path and source fingerprint; editing or renaming a file can create a new identity.</p>
+        </div>
+        ${migrationSources.length?`<div class="card" style="margin-top:12px"><h3>Migrate a previous page namespace</h3><p class="small muted">Copy data from another saved identity into this page. The source remains unchanged.</p><div class="row"><select id="migrationSource" aria-label="Source page namespace"><option value="">Choose source identity</option>${migrationSources.map(saved=>`<option value="${escapeHtml(saved.id)}">${escapeHtml(saved.name)} · ${escapeHtml(saved.path)}</option>`).join("")}</select><select id="migrationMode" aria-label="Migration conflict policy"><option value="skip">Keep current values on conflict</option><option value="replace">Replace conflicting values after confirmation</option></select><button data-migrate-page="${escapeHtml(page.id)}">Copy namespace data</button></div></div>`:""}
+        <div class="launch-warning">Preview isolation intentionally disables several browser APIs. For full native origin behavior, use your browser's normal page tab; this preview reports APIs it cannot safely capture.</div>
+        ${state.activePage===page.id&&state.iframe?`<iframe class="launch-frame" title="Isolated page preview" sandbox="allow-scripts" srcdoc="${escapeHtml(state.iframe)}"></iframe>`:""}`;
+    }
+    function categoryForView(view){return view==="cookies"?"cookieShim":view;}
+    async function renderRecords(type){
+      const page=activePage(), all=await recordsFor(page?.id,type), query=state.query.toLowerCase();
+      const items=all.filter(r=>!query||`${r.key} ${r.value} ${r.pageName} ${r.type}`.toLowerCase().includes(query)).sort((a,b)=>b.timestamp-a.timestamp);
+      const label=type==="cookieShim"?"Cookies (preview shim)":type;
+      return `<div class="view-head"><div><h2>${escapeHtml(label)}</h2><p>${page?`Filtered to ${escapeHtml(page.name)}.`:"Showing all page namespaces."} Values are the actual captured adapter entries.</p></div><div class="view-tools"><button data-refresh>Refresh</button><button data-export-category="${escapeHtml(type)}">Export category</button></div></div>
+        <div class="search-row"><input id="recordSearch" type="search" placeholder="Search keys, values, page names…" value="${escapeHtml(state.query)}" aria-label="Search captured data"><select id="pageFilter" aria-label="Filter by page"><option value="">All pages</option>${state.pages.map(p=>`<option value="${escapeHtml(p.id)}" ${p.id===state.selectedPage?"selected":""}>${escapeHtml(p.name)}</option>`).join("")}</select></div>
+        ${items.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Page / key</th><th>Value</th><th>Last change</th><th>Actions</th></tr></thead><tbody>${items.map(r=>`<tr><td><b>${escapeHtml(r.pageName)}</b><br><code>${escapeHtml(r.key)}</code><br><span class="muted small">${escapeHtml(r.type)}</span></td><td><div class="value-cell">${escapeHtml(r.value)}</div><button class="quiet small" data-view-value="${escapeHtml(r.id)}">View full value</button></td><td>${escapeHtml(timeLabel(r.timestamp))}<br>${pill(r.truncated?"Partially supported":"Captured")}</td><td><div class="row"><button data-edit-record="${escapeHtml(r.id)}">Edit</button><button class="danger" data-delete-record="${escapeHtml(r.id)}">Delete</button><button data-export-record="${escapeHtml(r.id)}">Export</button></div></td></tr>`).join("")}</tbody></table></div>`:`<div class="empty"><strong>No captured entries</strong>${query?"Try another search.":"A page's source detection is not data capture; launch it and exercise its save controls first."}</div>`}`;
+    }
+    async function renderHistory(){
+      const page=activePage(), items=(await getAll("history")).filter(item=>(!page||item.pageId===page.id)&&(!state.query||`${item.key} ${item.pageName} ${item.operation} ${item.type}`.toLowerCase().includes(state.query.toLowerCase()))).sort((a,b)=>b.timestamp-a.timestamp);
+      return `<div class="view-head"><div><h2>Storage History</h2><p>Changes captured from page-scoped adapters. Previous values are recorded when available.</p></div><div class="view-tools"><button data-export-history>Export history</button><button class="danger" data-clear-history>Clear history</button></div></div>
+        <div class="search-row"><input id="historySearch" type="search" placeholder="Search history…" value="${escapeHtml(state.query)}"><select id="pageFilter" aria-label="Filter by page"><option value="">All pages</option>${state.pages.map(p=>`<option value="${escapeHtml(p.id)}" ${p.id===state.selectedPage?"selected":""}>${escapeHtml(p.name)}</option>`).join("")}</select><label class="check">Keep <input id="retention" type="number" min="50" max="20000" value="${escapeHtml(String((await getOne("settings","historyLimit"))?.value||MAX_HISTORY_DEFAULT))}" style="width:92px"> events</label></div>
+        ${items.length?`<div class="table-wrap"><table class="table"><thead><tr><th>Time</th><th>Page / type</th><th>Operation / key</th><th>Previous → new</th></tr></thead><tbody>${items.slice(0,500).map(item=>`<tr><td>${escapeHtml(timeLabel(item.timestamp))}</td><td>${escapeHtml(item.pageName)}<br>${escapeHtml(item.type)}</td><td>${escapeHtml(item.operation)}<br><code>${escapeHtml(item.key)}</code></td><td><div class="value-cell">${escapeHtml(item.previousValue??"∅")} → ${escapeHtml(item.newValue??"∅")}</div>${item.operation!=="restore"?`<button data-restore-history="${escapeHtml(item.id)}">Restore previous</button>`:""}</td></tr>`).join("")}</tbody></table></div>${items.length>500?`<p class="small muted">Showing newest 500 of ${items.length} entries.</p>`:""}`:`<div class="empty"><strong>No history yet</strong>Captured set/remove/clear calls appear here.</div>`}`;
+    }
+    async function renderReportOnly(title,description,view){
+      const page=activePage();let rows=[];
+      if(page){const scan=await scanFiles(page);rows=scan.hits.filter(hit=>view==="hooks"||hit.mechanism.id===view).map(hit=>`<div class="report"><strong>${escapeHtml(hit.mechanism.label)}</strong><span>${hit.files.map(escapeHtml).join("<br>")}</span><span>${escapeHtml(hit.reason)}</span>${pill(hit.status)}</div>`);}
+      const support={
+        indexedDB:"IndexedDB is not instrumented. Opaque-origin preview storage APIs can throw SecurityError; source detection is shown, but no records or databases are claimed.",
+        cache:"Cache Storage and service-worker-owned caches are not bridged in the isolated preview.",
+        cookies:"Only document.cookie assignments through the preview shim can be recorded. Real cookies, HttpOnly cookies and browser cookie metadata are never read.",
+        fileStorage:"File System Access and OPFS require browser permissions and secure contexts. This preview does not request or grant them.",
+        serviceWorkers:"Service-worker registration and metadata are not captured from the sandbox.",
+        hooks:"Detections are source-code matches (including common persistence library names), not proof of active use. No scripts run during inspection."
+      };
+      return `<div class="view-head"><div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(description)}</p></div></div>
+        ${rows.length?`<div class="card"><h3>${page?`Report for ${escapeHtml(page.name)}`:"Select a page to see its report"}</h3><div class="report-list">${rows.join("")}</div></div>`:`<div class="empty"><strong>${page?"No matching source references detected":"No page selected"}</strong>${page?"The source scan found no reference matching this mechanism.":""}</div>`}
+        <div class="launch-warning">${escapeHtml(support[view]||"No native data is being reported for this category. The currently implemented capture adapter covers page-scoped local/session storage and cookie-shim assignments only.")}</div>`;
+    }
+    async function renderBackup(){
+      return `<div class="view-head"><div><h2>Backup &amp; Restore</h2><p>Versioned, validated JSON backups. Import never executes scripts and never silently overwrites data.</p></div></div>
+        <div class="grid"><div class="stat"><b>JSON v1</b><span>Documented format: kitto-storage-backup</span></div><div class="stat"><b>Base64</b><span>Binary fields in imported backup envelopes</span></div><div class="stat"><b>Local</b><span>No external transmission</span></div></div>
+        <div class="card" style="margin-top:14px"><h3>Export</h3><p class="small muted">Exports captured adapter values, page metadata, and optionally history. Cookie-shim entries are excluded by default.</p><div class="row"><label class="check"><input type="checkbox" id="includeCookies"> Include cookie shim values</label><label class="check"><input type="checkbox" id="includeHistory" checked> Include history</label><button class="primary" data-export-backup>Download complete backup</button></div></div>
+        <div class="card" style="margin-top:12px"><h3>Import &amp; restore</h3><p class="small muted">Import creates a preview first. Merge retains existing entries unless an imported key matches; the confirmation names the conflict count before applying.</p><div class="row"><button data-trigger-import>Choose JSON backup</button><select id="conflictMode"><option value="skip">Keep existing values on conflict</option><option value="replace">Replace conflicting values after confirmation</option></select></div><div id="importPreview" class="small muted" style="margin-top:12px"></div></div>
+        <div class="card" style="margin-top:12px"><h3>Adapter controls</h3><div class="row"><button data-toggle-monitor>${state.paused?"Resume":"Pause"} monitoring</button><button data-clear-data class="danger">Clear all captured values…</button><span class="small muted">Session adapter values are cleared when the launcher is reopened. History retention is configurable in Storage History.</span></div></div>`;
+    }
+    async function renderLaunch(){
+      const page=activePage();
+      return `<div class="view-head"><div><h2>Launch preview</h2><p>${page?`Running ${escapeHtml(page.name)} in an isolated sandbox.`:"Select a page to launch."}</p></div><div class="view-tools"><button id="launchPageBtn" class="primary" ${page?"":"disabled"}>Launch / reload</button><button id="stopPageBtn" ${state.iframe?"":"disabled"}>Stop preview</button></div></div>
+        <div class="launch-warning">This preview uses a sandbox without <code>allow-same-origin</code> and a restrictive Content Security Policy. localStorage, sessionStorage and document.cookie calls use page-scoped adapters. Native IndexedDB, Cache Storage, service workers, filesystem APIs, network features, navigation and cross-tab semantics may not work. Only selected classic scripts and styles are loaded; modules and relative assets may fail. Only run code you trust; this is not a substitute for a full browser origin.</div>
+        ${state.iframe?`<iframe class="launch-frame" title="Isolated page preview" sandbox="allow-scripts" srcdoc="${escapeHtml(state.iframe)}"></iframe>`:`<div class="empty"><strong>Preview stopped</strong>Launch a page to start capture.</div>`}`;
+    }
+    async function render(){
+      const content=$("#content"),version=++state.renderVersion;
+      let markup="";
+      try{
+        if(state.view==="overview")markup=await renderOverview();
+        else if(state.view==="pages")markup=await renderPages();
+        else if(["localStorage","sessionStorage","cookies"].includes(state.view))markup=await renderRecords(categoryForView(state.view));
+        else if(state.view==="history")markup=await renderHistory();
+        else if(state.view==="backup")markup=await renderBackup();
+        else if(state.view==="launch")markup=await renderLaunch();
+        else{
+          const map={indexedDB:["IndexedDB","Detected references and capture limitations","indexedDB"],cache:["Cache Storage","Cache API and service-worker caches","cache"],fileStorage:["File Storage","File System Access API and OPFS","fileStorage"],serviceWorkers:["Service Workers","Registration and metadata support","serviceWorkers"],hooks:["Detected Storage Hooks","Source-code patterns and persistence-library detection","hooks"]};
+          const [title,desc,key]=map[state.view]||["Storage","Choose a category",""];
+          markup=await renderReportOnly(title,desc,key);
+        }
+      }catch(error){markup=`<div class="empty"><strong>Unable to render this view</strong>${escapeHtml(error.message||error)}</div>`;}
+      if(version!==state.renderVersion)return;
+      content.innerHTML=markup;
+      updateCounts();
+    }
+    function resolvePath(base,reference){
+      try{if(/^(?:[a-z]+:|\/\/|#|data:|blob:)/i.test(reference))return null;const normalized=new URL(reference,new URL("https://kitto.invalid/"+base.split("/").slice(0,-1).join("/")+"/")).pathname.replace(/^\/+/,"");return decodeURIComponent(normalized);}catch{return null;}
+    }
+    async function addLocalResources(source,page){
+      const doc=new DOMParser().parseFromString(source,"text/html");
+      for(const meta of Array.from(doc.querySelectorAll("meta[http-equiv]")))if(meta.getAttribute("http-equiv").toLowerCase()==="refresh")meta.remove();
+      for(const script of Array.from(doc.querySelectorAll("script[src]"))){
+        const url=script.getAttribute("src"),path=resolvePath(page.path,url),file=path&&state.files.get(path);
+        if(file&&script.type.trim().toLowerCase()!=="module"){
+          script.setAttribute("src","data:text/javascript;charset=utf-8,"+encodeURIComponent(await file.text()));
+          script.removeAttribute("integrity");
+        }else if(file){
+          script.removeAttribute("src");script.textContent="/* ES modules with local import graphs are not executed in the isolated preview. */";script.dataset.kittoUnsupported="module";
+        }
+      }
+      for(const link of Array.from(doc.querySelectorAll('link[rel~="stylesheet"][href]'))){
+        const path=resolvePath(page.path,link.getAttribute("href")),file=path&&state.files.get(path);
+        if(file){const style=doc.createElement("style");style.textContent=await file.text();link.replaceWith(style);}
+      }
+      return "<!doctype html>\n"+doc.documentElement.outerHTML;
+    }
+    async function makePreview(page){
+      let html=await addLocalResources(page.source,page);
+      const records=await recordsFor(page.id);
+      const local={},session={};
+      for(const record of records){if(record.type==="localStorage")local[record.key]=record.value;else if(record.type==="sessionStorage")session[record.key]=record.value;}
+      const csp=`<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; form-action 'none'; base-uri 'none'">`;
+      const bridge=`<script>
+      (()=>{"use strict";
+        const initial=${safeJson({local,session})};
+        const send=(type,operation,key,value)=>{try{parent.postMessage({__kittoCapture:1,event:{type,operation,key,value,timestamp:Date.now()}}, "*")}catch{}};
+        const makeStorage=(type,seed)=>{const values=new Map(Object.entries(seed||{}));const api={
+          get length(){return values.size},
+          key(index){return Array.from(values.keys())[Number(index)]??null},
+          getItem(key){key=String(key);return values.has(key)?values.get(key):null},
+          setItem(key,value){key=String(key);value=String(value);values.set(key,value);send(type,"set",key,value)},
+          removeItem(key){key=String(key);const old=values.get(key);values.delete(key);send(type,"remove",key,null)},
+          clear(){values.clear();send(type,"clear","",null)}
+        };return new Proxy(api,{get(target,key,receiver){if(typeof key==="string"&&!(key in target))return values.get(key);return Reflect.get(target,key,receiver)},set(target,key,value,receiver){if(typeof key==="string"&&!(key in target)){target.setItem(key,value);return true}return Reflect.set(target,key,value,receiver)},deleteProperty(target,key){if(typeof key==="string"&&!(key in target)){target.removeItem(key);return true}return Reflect.deleteProperty(target,key)},ownKeys(target){return [...new Set([...Reflect.ownKeys(target),...values.keys()])]},getOwnPropertyDescriptor(target,key){if(typeof key==="string"&&values.has(key))return {configurable:true,enumerable:true,writable:true,value:values.get(key)};return Reflect.getOwnPropertyDescriptor(target,key)}})};
+        try{Object.defineProperty(window,"localStorage",{configurable:true,get:()=>makeStorage("localStorage",initial.local)})}catch{}
+        const local=makeStorage("localStorage",initial.local),session=makeStorage("sessionStorage",initial.session);
+        try{Object.defineProperty(window,"localStorage",{configurable:true,value:local});Object.defineProperty(window,"sessionStorage",{configurable:true,value:session})}catch{}
+        const cookieMap=new Map();
+        try{Object.defineProperty(document,"cookie",{configurable:true,get:()=>Array.from(cookieMap,([k,v])=>k+"="+v).join("; "),set:(line)=>{const part=String(line).split(";")[0],at=part.indexOf("=");if(at<1)return;const key=part.slice(0,at).trim(),value=part.slice(at+1);cookieMap.set(key,value);send("cookieShim","set",key,value)}})}catch{}
+        document.addEventListener("click",event=>{const link=event.target.closest&&event.target.closest("a[href]");if(link&&!link.getAttribute("href").startsWith("#"))event.preventDefault()},true);
+        addEventListener("pagehide",()=>parent.postMessage({__kittoCapture:1,event:{type:"lifecycle",operation:"pagehide",key:"",value:null,timestamp:Date.now()}},"*"));
+        parent.postMessage({__kittoCapture:1,event:{type:"lifecycle",operation:"ready",key:"",value:null,timestamp:Date.now()}},"*");
+      })();
+      <\/script>`;
+      if(/<head(?:\\s[^>]*)?>/i.test(html))html=html.replace(/<head(?:\\s[^>]*)?>/i,match=>match+csp+bridge);
+      else html=csp+bridge+html;
+      return html;
+    }
+    async function launchSelected(){
+      const page=activePage();if(!page){toast("Choose an HTML page first.");return;}
+      state.iframe=await makePreview(page);state.activePage=page.id;state.launchState="monitoring";
+      page.lastLaunch=Date.now();await put("pages",{id:page.id,name:page.name,path:page.path,createdAt:page.createdAt,lastLaunch:page.lastLaunch,digest:page.digest});
+      state.view="launch";setActiveNav("launch");render();toast("Isolated preview launched. Storage adapter is "+(state.paused?"paused":"monitoring")+".");
+    }
+    function setActiveNav(view){$$(".nav").forEach(button=>button.classList.toggle("active",button.dataset.view===view));}
+    function download(name,data,type="application/json"){
+      const blob=new Blob([data],{type}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
+    }
+    async function makeBackup({type=null,includeCookies=false,includeHistory=true,pageId=null}={}){
+      let records=await allRecords();
+      if(type)records=records.filter(r=>r.type===type);
+      if(pageId)records=records.filter(r=>r.pageId===pageId);
+      if(!includeCookies)records=records.filter(r=>r.type!=="cookieShim");
+      const pages=(await getAll("pages")).filter(p=>!pageId||p.id===pageId);
+      const history=includeHistory?(await getAll("history")).filter(h=>(!pageId||h.pageId===pageId)&&(includeCookies||h.type!=="cookieShim")):[];
+      return {format:"kitto-storage-backup",version:1,createdAt:new Date().toISOString(),scope:type|| (pageId?"page":"all-pages"),pages,records,history,settings:await getAll("settings"),limitations:["Only page-scoped launcher adapter text values are captured; native browser databases/caches/cookies/files and binary contents are not included."]};
+    }
+    async function exportBackup(options={}){
+      const backup=await makeBackup(options);
+      const name="kitto-backup-"+new Date().toISOString().replace(/[:.]/g,"-")+".json";
+      download(name,JSON.stringify(backup,null,2));toast(`Exported ${backup.records.length} values and ${backup.history.length} history entries.`);
+    }
+    function validateBackup(input){
+      if(!input||input.format!=="kitto-storage-backup"||input.version!==1||!Array.isArray(input.records)||!Array.isArray(input.pages))throw new Error("Unrecognized backup format or unsupported version.");
+      if(input.records.length>100000||input.pages.length>10000)throw new Error("Backup exceeds safety limits.");
+      const pageIds=new Set();
+      for(const page of input.pages){
+        if(!page||typeof page.id!=="string"||typeof page.name!=="string"||typeof page.path!=="string"||page.id.length>200||page.name.length>1000||page.path.length>4000)throw new Error("Backup contains invalid page metadata.");
+        if(pageIds.has(page.id))throw new Error("Backup contains duplicate page identities.");
+        pageIds.add(page.id);
+      }
+      const recordIds=new Set();
+      for(const record of input.records){
+        if(!record||typeof record.id!=="string"||typeof record.pageId!=="string"||!["localStorage","sessionStorage","cookieShim"].includes(record.type)||typeof record.key!=="string"||!(typeof record.value==="string"||record.value===null))throw new Error("Backup contains an invalid storage record.");
+        if(record.key.length>2000||String(record.value??"").length>MAX_CAPTURE_CHARS+100)throw new Error("Backup contains a value outside the supported limits.");
+        if(!pageIds.has(record.pageId))throw new Error("Backup contains a value for an unknown page identity.");
+        if(record.id!==recordId(record.pageId,record.type,record.key)||recordIds.has(record.id))throw new Error("Backup contains an invalid or duplicate storage key.");
+        recordIds.add(record.id);
+      }
+      if(input.history!==undefined&&!Array.isArray(input.history))throw new Error("Invalid history payload.");
+      if((input.history?.length||0)>200000)throw new Error("Backup history exceeds safety limits.");
+      for(const item of input.history||[])if(!item||typeof item.id!=="string"||typeof item.pageId!=="string"||typeof item.type!=="string"||typeof item.key!=="string"||typeof item.operation!=="string"||!Number.isFinite(Number(item.timestamp))||!(item.previousValue===null||typeof item.previousValue==="string")||!(item.newValue===null||typeof item.newValue==="string"))throw new Error("Backup contains an invalid history item.");
+      if(input.settings!==undefined&&(!Array.isArray(input.settings)||input.settings.length>100||input.settings.some(item=>!item||item.key!=="historyLimit"||!Number.isFinite(Number(item.value)))))throw new Error("Backup contains invalid launcher settings.");
+      return input;
+    }
+    async function importBackup(file){
+      if(file.size>50*1024*1024)throw new Error("Backup exceeds the 50 MB limit.");
+      const parsed=validateBackup(JSON.parse(await file.text()));
+      const conflicts=[];for(const record of parsed.records)if(await getOne("records",record.id))conflicts.push(record);
+      const preview=$("#importPreview");
+      preview.innerHTML=`Preview: <b>${parsed.pages.length}</b> pages, <b>${parsed.records.length}</b> values, <b>${parsed.history?.length||0}</b> history items, <b>${conflicts.length}</b> conflicting keys. No data has been changed.`;
+      if(!confirm(`Import ${parsed.records.length} values and ${parsed.pages.length} page records? ${conflicts.length} existing keys conflict. ${$("#conflictMode")?.value==="replace"?"Replace conflicting values?":"Existing values will be kept."}`))return;
+      const replace=$("#conflictMode")?.value==="replace";
+      for(const page of parsed.pages){ if(!await getOne("pages",page.id))await put("pages",page); }
+      for(const record of parsed.records){if(replace||!await getOne("records",record.id))await put("records",record);}
+      if(Array.isArray(parsed.history))for(const item of parsed.history){if(item&&typeof item.id==="string"&&!await getOne("history",item.id))await put("history",item);}
+      if(Array.isArray(parsed.settings))for(const setting of parsed.settings)await put("settings",setting);
+      await enforceHistoryRetention();updateCounts();render();toast(`Imported backup. ${replace?"Conflicts replaced.":"Existing conflict values preserved."}`);
+    }
+    async function editRecord(id){
+      const record=await getOne("records",id);if(!record)return;
+      const value=prompt("Edit stored value (text; JSON is kept as text):",record.value??"");
+      if(value===null)return;
+      await captureChange({id:record.pageId,name:record.pageName,path:record.path},{type:record.type,operation:"edit",key:record.key,value,timestamp:Date.now()});
+      toast("Value updated.");
+    }
+    async function deleteRecord(id){
+      const record=await getOne("records",id);if(!record)return;
+      if(!confirm(`Delete key "${record.key}" from the launcher namespace for ${record.pageName}?`))return;
+      await remove("records",id);
+      await put("history",{id:newId(),pageId:record.pageId,pageName:record.pageName,path:record.path,type:record.type,key:record.key,operation:"delete",previousValue:record.value,newValue:null,timestamp:Date.now(),captureStatus:"captured"});
+      render();toast("Captured value deleted.");
+    }
+    async function restoreHistory(id){
+      const item=await getOne("history",id);if(!item)return;
+      if(!confirm(`${item.previousValue===null?"Remove":"Restore the previous value for"} "${item.key}" in ${item.pageName}'s launcher namespace?`))return;
+      await captureChange({id:item.pageId,name:item.pageName,path:item.path},{type:item.type,operation:"restore",key:item.key,value:item.previousValue,timestamp:Date.now()});toast("Previous value restored in the launcher adapter.");
+    }
+    async function migrateNamespace(targetPageId){
+      const sourceId=$("#migrationSource")?.value;
+      if(!sourceId){toast("Choose the previous page identity first.");return;}
+      const target=state.pages.find(page=>page.id===targetPageId),source=await getOne("pages",sourceId);
+      if(!target||!source){toast("The selected page identity is no longer available.");return;}
+      const sourceRecords=await recordsFor(sourceId);
+      if(!sourceRecords.length){toast("The selected source identity has no captured values.");return;}
+      const targetRecords=await recordsFor(targetPageId),byId=new Map(targetRecords.map(item=>[item.id,item]));
+      const conflicts=sourceRecords.filter(item=>byId.has(recordId(targetPageId,item.type,item.key))).length;
+      const replace=$("#migrationMode")?.value==="replace";
+      if(!confirm(`Copy ${sourceRecords.length-conflicts+(replace?conflicts:0)} values from ${source.name} to ${target.name}? ${conflicts} conflicts; ${replace?"matching current values will be replaced.":"existing current values will be kept."}`))return;
+      for(const item of sourceRecords){
+        const id=recordId(targetPageId,item.type,item.key),previous=byId.get(id);
+        if(previous&&!replace)continue;
+        const timestamp=Math.max(Date.now(),state.lastCaptureTimestamp+1);state.lastCaptureTimestamp=timestamp;
+        await put("records",{...item,id,pageId:target.id,pageName:target.name,path:target.path,operation:"migration",timestamp});
+        await put("history",{id:newId(),pageId:target.id,pageName:target.name,path:target.path,type:item.type,key:item.key,operation:"migration",previousValue:previous?.value??null,newValue:item.value,timestamp,captureStatus:"captured"});
+      }
+      await enforceHistoryRetention();render();toast("Namespace data copied. Source data was preserved.");
+    }
+    async function clearAllData(){
+      if(!confirm("Delete all captured values and history from this launcher? This cannot be undone."))return;
+      await clearStore("records");await clearStore("history");state.iframe=null;updateCounts();render();toast("Captured values and history cleared.");
+    }
+    function explain(){
+      alert("Kitto Storage Studio inspects only files you select. A static source scan does not run code. Launch previews use a sandboxed opaque-origin iframe; localStorage/sessionStorage and document.cookie are provided as page-scoped adapters, not native origin storage. Native IndexedDB, Cache Storage, service workers, file APIs, browser cookies, HttpOnly cookies, cross-tab communication and arbitrary JavaScript memory are not captured. Data is stored locally in this browser profile using IndexedDB when available. Choose files again after a browser restart to relaunch them.");
+    }
+    document.addEventListener("click",async event=>{
+      const target=event.target.closest("button");if(!target)return;
+      try{
+        if(target.dataset.view){state.view=target.dataset.view;state.query="";setActiveNav(state.view);render();}
+        else if(target.dataset.selectPage){state.selectedPage=target.dataset.selectPage;render();}
+        else if(target.id==="filesBtn")$("#filesInput").click();
+        else if(target.id==="folderBtn")$("#folderInput").click();
+        else if(target.id==="launchBtn"||target.id==="launchPageBtn")launchSelected();
+        else if(target.id==="stopPageBtn"){state.iframe=null;state.activePage=null;state.view="launch";render();}
+        else if(target.id==="themeBtn"){document.documentElement.classList.toggle("light");localStorage.setItem("kittoTheme",document.documentElement.classList.contains("light")?"light":"dark");}
+        else if(target.id==="helpBtn")explain();
+        else if(target.id==="exportBtn")exportBackup();
+        else if(target.id==="importBtn"||target.hasAttribute("data-trigger-import"))$("#backupInput").click();
+        else if(target.hasAttribute("data-export-backup"))exportBackup({includeCookies:$("#includeCookies")?.checked,includeHistory:$("#includeHistory")?.checked});
+        else if(target.dataset.exportCategory)exportBackup({type:target.dataset.exportCategory,includeHistory:true,pageId:activePage()?.id||null});
+        else if(target.dataset.exportPage)exportBackup({pageId:target.dataset.exportPage});
+        else if(target.dataset.migratePage)await migrateNamespace(target.dataset.migratePage);
+        else if(target.hasAttribute("data-export-history")){const history=(await getAll("history")).filter(item=>item.type!=="cookieShim");download("kitto-storage-history.json",JSON.stringify({format:"kitto-storage-history",version:1,history},null,2));}
+        else if(target.hasAttribute("data-clear-history")){if(confirm("Clear all storage history?")){await clearStore("history");render();}}
+        else if(target.dataset.editRecord)await editRecord(target.dataset.editRecord);
+        else if(target.dataset.deleteRecord)await deleteRecord(target.dataset.deleteRecord);
+        else if(target.dataset.viewValue){const item=await getOne("records",target.dataset.viewValue);if(item)alert(item.value??"(null)");}
+        else if(target.dataset.exportRecord){const item=await getOne("records",target.dataset.exportRecord);if(item)download("kitto-record-"+encodeURIComponent(item.key)+".json",JSON.stringify(item,null,2));}
+        else if(target.dataset.restoreHistory)await restoreHistory(target.dataset.restoreHistory);
+        else if(target.hasAttribute("data-toggle-monitor")){state.paused=!state.paused;render();}
+        else if(target.hasAttribute("data-clear-data"))await clearAllData();
+        else if(target.hasAttribute("data-refresh"))render();
+      }catch(error){console.error(error);toast("Action failed: "+(error.message||error));}
+    });
+    document.addEventListener("input",event=>{
+      if(event.target.id==="recordSearch"||event.target.id==="historySearch"){
+        state.query=event.target.value;
+        const id=event.target.id, position=event.target.selectionStart;
+        render().then(()=>{const input=$("#"+id);if(input){input.focus();input.setSelectionRange(position,position);}});
+      }
+    });
+    document.addEventListener("change",event=>{
+      if(event.target.id==="filesInput"||event.target.id==="folderInput"){addFiles(event.target.files).catch(error=>toast("Unable to read selected files: "+error.message));event.target.value="";}
+      else if(event.target.id==="backupInput"){const file=event.target.files?.[0];if(file)importBackup(file).catch(error=>toast("Import rejected: "+error.message));event.target.value="";}
+      else if(event.target.id==="pageFilter"){state.selectedPage=event.target.value||null;render();}
+      else if(event.target.id==="retention"){const value=Math.max(50,Math.min(20000,Number(event.target.value)||MAX_HISTORY_DEFAULT));put("settings",{key:"historyLimit",value}).then(enforceHistoryRetention).catch(error=>toast(error.message));}
+    });
+    window.addEventListener("message",event=>{
+      if(!state.iframe||!state.activePage||!event.source||event.source!==$("#content iframe")?.contentWindow)return;
+      const data=event.data;if(!data||data.__kittoCapture!==1||!data.event)return;
+      if(data.event.type==="lifecycle"){if(data.event.operation==="ready")state.launchState="monitoring";return;}
+      const page=state.pages.find(item=>item.id===state.activePage);
+      state.captureQueue=state.captureQueue.then(()=>captureChange(page,data.event)).catch(error=>{console.error(error);toast("Capture failed: "+error.message);});
+    });
+    async function initialize(){
+      const theme=(()=>{try{return localStorage.getItem("kittoTheme");}catch{return null;}})();if(theme==="light")document.documentElement.classList.add("light");
+      try{
+        await openDB();
+        const records=await allRecords(),sessionIds=records.filter(r=>r.type==="sessionStorage").map(r=>r.id);
+        for(const id of sessionIds)await remove("records",id);
+      }catch(error){console.warn("Persistent launcher storage unavailable:",error);state.db=null;toast("Persistent storage unavailable; captured data will remain in memory for this tab.");}
+      state.pages=[];
+      updateCounts();render();
+    }
+    initialize();
+  })();
+  </script>
+</body>
+</html>
