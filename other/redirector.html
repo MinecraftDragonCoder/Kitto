@@ -36,6 +36,7 @@
         <button id="filesBtn" class="primary" type="button">Choose HTML / files</button>
         <button id="folderBtn" type="button">Choose a folder</button>
         <button id="launchBtn" type="button" disabled>Launch selected page</button>
+        <button id="aboutBlankBtn" type="button" disabled>Open isolated in about:blank</button>
         <button id="exportBtn" type="button">Export backup</button>
         <button id="importBtn" type="button">Import backup</button>
         <input id="filesInput" class="file-input" type="file" multiple accept=".html,.htm,.css,.js,.mjs,.json,.txt">
@@ -74,7 +75,7 @@
     const STORE_NAMES = ["records", "history", "pages", "settings"];
     const MAX_CAPTURE_CHARS = 250000;
     const MAX_HISTORY_DEFAULT = 2000;
-    const state = { files:new Map(), pages:[], selectedPage:null, activePage:null, view:"overview", query:"", db:null, memory:{records:new Map(),history:[],pages:new Map(),settings:new Map()}, paused:false, iframe:null, launchState:"idle", captureQueue:Promise.resolve(), lastCaptureTimestamp:0, renderVersion:0 };
+    const state = { files:new Map(), pages:[], selectedPage:null, activePage:null, view:"overview", query:"", db:null, memory:{records:new Map(),history:[],pages:new Map(),settings:new Map()}, paused:false, iframe:null, launchState:"idle", popup:null, popupToken:null, popupPageId:null, popupReady:false, popupSrcdoc:null, captureQueue:Promise.resolve(), lastCaptureTimestamp:0, renderVersion:0 };
     const $ = (selector, root=document) => root.querySelector(selector);
     const $$ = (selector, root=document) => Array.from(root.querySelectorAll(selector));
     const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
@@ -163,6 +164,7 @@
       state.pages=pages;
       if(!state.selectedPage||!pages.some(p=>p.id===state.selectedPage))state.selectedPage=pages[0]?.id||null;
       $("#launchBtn").disabled=!state.pages.length;
+      $("#aboutBlankBtn").disabled=!state.pages.length;
       updateCounts();render();
       toast(`${pages.length} HTML page${pages.length===1?"":"s"} ready. Selected folder files: ${state.files.size}.`);
     }
@@ -228,7 +230,7 @@
       const captured=await recordsFor(page.id);
       const savedPages=await getAll("pages"),allValues=await allRecords();
       const migrationSources=savedPages.filter(saved=>saved.id!==page.id&&allValues.some(item=>item.pageId===saved.id));
-      return `<div class="view-head"><div><h2>Pages &amp; Detection Report</h2><p>Static source inspection for <b>${escapeHtml(page.path)}</b> · page ID <code>${escapeHtml(page.id)}</code></p></div><div class="view-tools"><button class="primary" id="launchPageBtn">Launch selected page</button><button data-export-page="${escapeHtml(page.id)}">Export this page</button></div></div>
+      return `<div class="view-head"><div><h2>Pages &amp; Detection Report</h2><p>Static source inspection for <b>${escapeHtml(page.path)}</b> · page ID <code>${escapeHtml(page.id)}</code></p></div><div class="view-tools"><button class="primary" id="launchPageBtn">Launch selected page</button><button data-launch-blank>Open isolated in about:blank</button><button data-export-page="${escapeHtml(page.id)}">Export this page</button></div></div>
         <div class="grid" style="margin-bottom:14px"><div class="stat"><b>${scan.hits.length}</b><span>Detected mechanisms</span></div><div class="stat"><b>${scan.sourceFiles.length}</b><span>Inspected source files</span></div><div class="stat"><b>${page.size<1024?page.size+" B":(page.size/1024).toFixed(1)+" KB"}</b><span>HTML source size</span></div></div>
         <div class="card"><h3>Storage Detection Report</h3>
           ${scan.hits.length?`<div class="report-list">${scan.hits.map(hit=>{const type=hit.mechanism.id==="cookies"?"cookieShim":hit.mechanism.id;const rows=captured.filter(item=>item.type===type);const latest=rows.sort((a,b)=>b.timestamp-a.timestamp)[0];const status=hit.status==="Monitoring"&&rows.length?"Captured":hit.status;return `<div class="report"><strong>${escapeHtml(hit.mechanism.label)}</strong><span>${hit.files.map(escapeHtml).join("<br>")}</span><span>${escapeHtml(hit.reason)}<br>Capture count: ${rows.length}${latest?` · Last activity: ${escapeHtml(timeLabel(latest.timestamp))}`:" · Last activity: —"}</span>${pill(status)}</div>`;}).join("")}</div>`:`<div class="empty"><strong>No known storage APIs detected</strong>This is source pattern matching, not runtime proof that a page never stores data.</div>`}
@@ -277,9 +279,9 @@
     }
     async function renderLaunch(){
       const page=activePage();
-      return `<div class="view-head"><div><h2>Launch preview</h2><p>${page?`Running ${escapeHtml(page.name)} in an isolated sandbox.`:"Select a page to launch."}</p></div><div class="view-tools"><button id="launchPageBtn" class="primary" ${page?"":"disabled"}>Launch / reload</button><button id="stopPageBtn" ${state.iframe?"":"disabled"}>Stop preview</button></div></div>
+      return `<div class="view-head"><div><h2>Launch preview</h2><p>${page?`Running ${escapeHtml(page.name)} in an isolated sandbox.`:"Select a page to launch."}</p></div><div class="view-tools"><button id="launchPageBtn" class="primary" ${page?"":"disabled"}>Launch / reload</button><button data-launch-blank ${page?"":"disabled"}>Open isolated in about:blank</button><button id="stopPageBtn" ${state.iframe?"":"disabled"}>Stop preview</button>${state.popup&&!state.popup.closed?`<button data-close-popup>Close about:blank preview</button>`:""}</div></div>
         <div class="launch-warning">This preview uses a sandbox without <code>allow-same-origin</code> and a restrictive Content Security Policy. localStorage, sessionStorage and document.cookie calls use page-scoped adapters. Native IndexedDB, Cache Storage, service workers, filesystem APIs, network features, navigation and cross-tab semantics may not work. Only selected classic scripts and styles are loaded; modules and relative assets may fail. Only run code you trust; this is not a substitute for a full browser origin.</div>
-        ${state.iframe?`<iframe class="launch-frame" title="Isolated page preview" sandbox="allow-scripts" srcdoc="${escapeHtml(state.iframe)}"></iframe>`:`<div class="empty"><strong>Preview stopped</strong>Launch a page to start capture.</div>`}`;
+        ${state.iframe?`<iframe class="launch-frame" title="Isolated page preview" sandbox="allow-scripts" srcdoc="${escapeHtml(state.iframe)}"></iframe>`:state.popup&&!state.popup.closed?`<div class="empty"><strong>About:blank preview ${state.popupReady?"active":"preparing"}</strong>The page is running in a separate popup. Capture messages are relayed through the sandbox wrapper.</div>`:`<div class="empty"><strong>Preview stopped</strong>Launch a page to start capture.</div>`}`;
     }
     async function render(){
       const content=$("#content"),version=++state.renderVersion;
@@ -359,6 +361,76 @@
       state.iframe=await makePreview(page);state.activePage=page.id;state.launchState="monitoring";
       page.lastLaunch=Date.now();await put("pages",{id:page.id,name:page.name,path:page.path,createdAt:page.createdAt,lastLaunch:page.lastLaunch,digest:page.digest});
       state.view="launch";setActiveNav("launch");render();toast("Isolated preview launched. Storage adapter is "+(state.paused?"paused":"monitoring")+".");
+    }
+    function clearPopupState(popup){
+      if(state.popup!==popup)return;
+      state.popup=null;state.popupToken=null;state.popupPageId=null;state.popupReady=false;state.popupSrcdoc=null;
+      if(state.view==="launch")render();
+    }
+    function sendPopupInitialization(){
+      if(!state.popup||state.popup.closed||!state.popupReady||!state.popupSrcdoc)return;
+      state.popup.postMessage({__kittoPopupInit:1,token:state.popupToken,srcdoc:state.popupSrcdoc},location.origin==="null"?"*":location.origin);
+    }
+    function installPopupShell(popup,token){
+      const doc=popup.document;
+      doc.open();
+      doc.write("<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Kitto isolated preview</title></head><body><header id='status'>Connecting to Kitto…</header><main><iframe id='page' title='Isolated uploaded page' sandbox='allow-scripts'></iframe></main></body></html>");
+      doc.close();
+      const style=doc.createElement("style");
+      style.textContent=":root{color-scheme:dark;font:15px/1.5 system-ui,sans-serif;background:#0e1020;color:#f4f3ff}body{margin:0}header{padding:12px 18px;background:#171a2d;border-bottom:1px solid #303653;color:#a5a9c5;font-size:13px}main{padding:12px;height:calc(100vh - 52px);box-sizing:border-box}iframe{display:block;width:100%;height:100%;border:1px solid #303653;border-radius:12px;background:white}";
+      doc.head.append(style);
+      const script=doc.createElement("script");
+      script.textContent=`(()=>{"use strict";
+        const token=${safeJson(token)},owner=window.opener,frame=document.getElementById("page"),status=document.getElementById("status");
+        const relay=event=>{try{owner.postMessage({__kittoPopupRelay:1,token,event},"*")}catch{}};
+        const allowed=new Set(["localStorage","sessionStorage","cookieShim","lifecycle"]);
+        window.addEventListener("message",event=>{
+          const data=event.data;
+          if(event.source===owner&&data&&data.__kittoPopupInit===1&&data.token===token&&typeof data.srcdoc==="string"&&data.srcdoc.length<50000000){
+            frame.srcdoc=data.srcdoc;status.textContent="Sandbox active · storage adapter events relay to the launcher";return;
+          }
+          if(event.source!==frame.contentWindow||!data||data.__kittoCapture!==1||!data.event||!allowed.has(data.event.type))return;
+          const item=data.event;
+          if(typeof item.operation!=="string"||typeof item.key!=="string"||!(item.value===null||typeof item.value==="string"))return;
+          if(item.key.length>2000||String(item.value??"").length>250100)return;
+          relay({type:item.type,operation:item.operation,key:item.key,value:item.value,timestamp:Number(item.timestamp)||Date.now()});
+        });
+        addEventListener("pagehide",()=>relay({type:"lifecycle",operation:"popup-close",key:"",value:null,timestamp:Date.now()}),{once:true});
+        owner.postMessage({__kittoPopupReady:1,token},"*");
+      })();`;
+      doc.body.append(script);
+    }
+    async function launchAboutBlank(){
+      const page=activePage();if(!page){toast("Choose an HTML page first.");return;}
+      const popup=window.open("about:blank","_blank");
+      if(!popup){toast("The browser blocked the popup. Allow popups for this launcher, then try again.");return;}
+      if(state.popup&&!state.popup.closed)state.popup.close();
+      const token=newId();
+      state.popup=popup;state.popupToken=token;state.popupPageId=page.id;state.popupReady=false;state.popupSrcdoc=null;
+      try{
+        installPopupShell(popup,token);
+        state.popupSrcdoc=await makePreview(page);
+        if(popup.closed)throw new Error("The about:blank preview was closed before it finished loading.");
+        sendPopupInitialization();
+        page.lastLaunch=Date.now();await put("pages",{id:page.id,name:page.name,path:page.path,createdAt:page.createdAt,lastLaunch:page.lastLaunch,digest:page.digest});
+        state.view="launch";setActiveNav("launch");render();toast("About:blank isolated preview opened. Only supported page-scoped adapters are captured.");
+      }catch(error){
+        try{popup.close()}catch{}
+        clearPopupState(popup);
+        toast("Unable to open the about:blank preview: "+(error.message||error));
+      }
+    }
+    function closeAboutBlank(){
+      const popup=state.popup;
+      if(!popup)return;
+      try{if(!popup.closed)popup.close()}catch{}
+      clearPopupState(popup);
+      toast("About:blank preview closed.");
+    }
+    function queueCapture(pageId,event){
+      const page=state.pages.find(item=>item.id===pageId);
+      if(!page)return;
+      state.captureQueue=state.captureQueue.then(()=>captureChange(page,event)).catch(error=>{console.error(error);toast("Capture failed: "+error.message);});
     }
     function setActiveNav(view){$$(".nav").forEach(button=>button.classList.toggle("active",button.dataset.view===view));}
     function download(name,data,type="application/json"){
@@ -469,6 +541,8 @@
         else if(target.id==="filesBtn")$("#filesInput").click();
         else if(target.id==="folderBtn")$("#folderInput").click();
         else if(target.id==="launchBtn"||target.id==="launchPageBtn")launchSelected();
+        else if(target.id==="aboutBlankBtn"||target.hasAttribute("data-launch-blank"))launchAboutBlank();
+        else if(target.hasAttribute("data-close-popup"))closeAboutBlank();
         else if(target.id==="stopPageBtn"){state.iframe=null;state.activePage=null;state.view="launch";render();}
         else if(target.id==="themeBtn"){document.documentElement.classList.toggle("light");localStorage.setItem("kittoTheme",document.documentElement.classList.contains("light")?"light":"dark");}
         else if(target.id==="helpBtn")explain();
@@ -504,11 +578,19 @@
       else if(event.target.id==="retention"){const value=Math.max(50,Math.min(20000,Number(event.target.value)||MAX_HISTORY_DEFAULT));put("settings",{key:"historyLimit",value}).then(enforceHistoryRetention).catch(error=>toast(error.message));}
     });
     window.addEventListener("message",event=>{
+      const data=event.data;
+      if(state.popup&&event.source===state.popup&&data&&data.token===state.popupToken){
+        if(location.origin!=="null"&&event.origin!==location.origin)return;
+        if(data.__kittoPopupReady===1){state.popupReady=true;sendPopupInitialization();if(state.view==="launch")render();return;}
+        if(data.__kittoPopupRelay===1&&data.event){
+          if(data.event.type==="lifecycle"&&data.event.operation==="popup-close"){clearPopupState(state.popup);return;}
+          queueCapture(state.popupPageId,data.event);return;
+        }
+      }
       if(!state.iframe||!state.activePage||!event.source||event.source!==$("#content iframe")?.contentWindow)return;
-      const data=event.data;if(!data||data.__kittoCapture!==1||!data.event)return;
+      if(!data||data.__kittoCapture!==1||!data.event)return;
       if(data.event.type==="lifecycle"){if(data.event.operation==="ready")state.launchState="monitoring";return;}
-      const page=state.pages.find(item=>item.id===state.activePage);
-      state.captureQueue=state.captureQueue.then(()=>captureChange(page,data.event)).catch(error=>{console.error(error);toast("Capture failed: "+error.message);});
+      queueCapture(state.activePage,data.event);
     });
     async function initialize(){
       const theme=(()=>{try{return localStorage.getItem("kittoTheme");}catch{return null;}})();if(theme==="light")document.documentElement.classList.add("light");
